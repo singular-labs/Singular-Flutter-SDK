@@ -1,0 +1,22 @@
+# Publishes this package to pub.dev when a release tag (X.Y.Z) is pushed.
+# Each release copies it into the public SDK repositories, replacing any edits made there.
+# Outside the two public SDK repositories it only checks the package (test-run).
+name: 'Publish to pub.dev'
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    permissions:
+      contents: read
+      id-token: write  # pub.dev login
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+    with:
+      environment: pub.dev
+      test-run: ${{ !contains(fromJSON('["singular-labs/Singular-Flutter-SDK", "singular-labs/Singular-Flutter-Kids-SDK"]'), github.repository) }}
